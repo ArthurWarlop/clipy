@@ -909,6 +909,21 @@ pub async fn preflight_new_recording<R: Runtime>(app: &AppHandle<R>) -> Result<(
     preflight(app).await
 }
 
+/// Whether the take about to start is set to stay on this computer.
+
+#[allow(dead_code)]
+fn next_take_stays_on_device<R: Runtime>(_app: &AppHandle<R>) -> bool {
+    false
+}
+
+/// Refuses a spoken take that is set to stay on this computer while nothing
+/// here can write its transcript. The Mac always has Apple Speech, which
+/// `preflight` checks.
+
+pub(crate) fn on_device_speech_ready<R: Runtime>(_app: &AppHandle<R>) -> Result<()> {
+    Ok(())
+}
+
 pub async fn preflight<R: Runtime>(app: &AppHandle<R>) -> Result<()> {
     // When a downloaded on-device model (Parakeet or Whisper) is selected on
     // macOS, transcription does not depend on Apple Speech or its permission.
@@ -918,7 +933,7 @@ pub async fn preflight<R: Runtime>(app: &AppHandle<R>) -> Result<()> {
     }
     // A provider with the user's own key transcribes instead of Apple Speech.
     #[cfg(target_os = "macos")]
-    if own_key::provider_chosen(app) {
+    if own_key::provider_chosen(app) && !next_take_stays_on_device(app) {
         return Ok(());
     }
     let _ = app;
@@ -986,7 +1001,7 @@ pub fn start<R: Runtime>(app: &AppHandle<R>, dir: PathBuf, new_take: bool) -> Re
     // take: signed in, every take but a Show take goes to Clipy
     // (`own_key::chosen_for_take`).
     #[cfg(target_os = "macos")]
-    if !act_run::is_one(&dir) && !own_key::take_transcribed_elsewhere(app, talk) {
+    if !act_run::is_one(&dir) && (stays_on_device(&dir) || !own_key::take_transcribed_elsewhere(app, talk)) {
         if let Err(error) = live_stt::begin() {
             tracing::warn!("live transcription unavailable, using the recording file: {error:#}");
         }
@@ -3263,6 +3278,11 @@ fn evidence_boundary(dir: &Path) -> String {
         return statement;
     }
     edition::read_disclosure(dir).evidence_boundary(DEVICE)
+}
+
+/// Clipy Local sends nothing to Clipy, so there is nothing to switch off.
+pub(crate) fn stays_on_device(_dir: &Path) -> bool {
+    false
 }
 
 fn recording_time(ms: u64) -> String {

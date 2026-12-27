@@ -143,12 +143,19 @@ one step can't be done on your computer.
   download before it runs any of it, and on a Mac Apple's signature too. Setup
   shows its version and size first, and `--no-app` leaves it out.
 - **Your clicks:** the app opens its own short setup. Sign in, or choose
-  **Use without an account** to keep every recording on your computer. macOS
+  **Use without an account** to keep every recording on your computer. Signed
+  in, the audio goes to Clipy for a faster, more accurate transcript;
+  [`--on-device` turns that off](#keep-recordings-on-your-computer). macOS
   then asks you to allow Screen Recording, Accessibility and Microphone.
 - **An agent can run it for you:** ask Claude Code, Codex or Cursor to run
-  `npx -y @clipy/cli@latest setup --yes`.
+  `npx -y @clipy/cli@latest setup --dry-run`, which only lists what it would
+  install, and then the same with `--yes`. Afterwards type `/record` in Claude
+  Code to show it something.
+- **What you already have stays:** plugins you or your organization installed
+  are not installed twice, and a Clipy skill you already have is kept.
 - **Undo:** `npx -y @clipy/cli@latest setup --undo` removes what setup
-  installed and nothing that was there before. Your recordings stay.
+  installed and nothing that was there before, and puts back a skill it kept.
+  Your recordings stay.
 - **Share links and your library:** `npx -y @clipy/cli@latest setup claude`
   signs you in and connects Claude Code to your Clipy account.
 
@@ -583,6 +590,9 @@ running on your machine with Ollama or LM Studio.
 |---|---|
 | No model provider and on-device transcription | Nothing from your recordings. |
 | Running `clipy setup` | Requests for the downloads it lists: the app from Clipy, the CLI and speech engine from npm, the plugins and speech model from GitHub, and ffmpeg from your package manager. They carry no recording and no account; like any web request, they show your IP address. |
+| The Clipy app, signed in | By default, the audio goes to Clipy, which turns it into text with Deepgram: faster and more accurate than a model on your computer. The text, what you clicked and a sample of pointer and key events follow, to pick the key moments. A Local recording keeps its video and screenshots on your computer; a Cloud recording is uploaded so you get a link. |
+| The Clipy app, signed in, with `--on-device` | Nothing from a Local recording: a speech model on your computer writes the transcript. See [Keep recordings on your computer](#keep-recordings-on-your-computer). |
+| The Clipy app, used without an account | Nothing from your recordings, unless you add a provider or key below. |
 | Opening the Clipy Local app | One request to clipy.online for the offer card on the home screen, in the app's language. It carries no recording, account, cookie or device ID; like any web request, it shows your IP address. |
 | Ollama or LM Studio | Nothing: the model runs on your machine. |
 | A model provider (OpenRouter, OpenAI, Gemini, Groq or a custom URL) | The transcript text, the labels of what you clicked, and a bounded sample of pointer and key events go to that provider, under its terms. Video and screenshots do not. With OpenRouter, requests also name the app (`HTTP-Referer: https://clipy.online`, `X-Title: Clipy`), as OpenRouter asks apps to. |
@@ -590,6 +600,21 @@ running on your machine with Ollama or LM Studio.
 | A transcription key (OpenAI, Groq, Deepgram, AssemblyAI, ElevenLabs, Gemini, Rev.ai or Speechmatics) | The audio goes to that provider, under its terms. Speechmatics uses its EU1 endpoint, and Clipy asks it to delete the job (audio and transcript) when the run ends. |
 | Watching an X post (`/watch` or `clipy context import <x-post-url>`) | The post's id goes to X's public embed service, and the video is downloaded from X to your machine. No X account is used, and nothing goes to Clipy. |
 | Meeting notes from a model provider | The meeting transcript, with speaker names, goes to that provider, under its terms. With Ollama or LM Studio, nothing leaves your machine. See [meeting notes](docs/meetings.md#where-your-data-goes). |
+
+### Keep recordings on your computer
+
+Signed in to the Clipy app, your recordings are transcribed online by default. To keep them, audio included, on your
+computer:
+
+- **For one recording:** add `--on-device` to `clipy session start --local --source mac-screen`, or tell Claude "keep
+  this one on my computer" with `/record`.
+- **For every recording your agent starts:** `clipy speech on-device`, or `npx -y @clipy/cli@latest setup --on-device`
+  when you set up. `clipy speech online` goes back.
+- **For the ones you start in the app too:** **Settings**, **Transcription**, **Keep recordings on this Mac** (or PC).
+
+With it on, nothing falls back to sending. If your version of the app cannot keep a recording here, or a PC has no speech
+model yet, `clipy` says so and records nothing. Without an account, or with Clipy Local, nothing is sent to Clipy in the
+first place.
 
 ## FAQ
 
@@ -633,9 +658,9 @@ Loom videos into your library. See [Switch from Loom](#switch-from-loom) and
 **Does my recording leave my computer?**
 You choose. With Clipy Local, or the CLI in this repository with `--local`, everything can stay: the video, audio,
 screenshots and transcript stay on your machine unless you configure a model or transcription provider. With the
-hosted Clipy app, Local keeps the video and screenshots on your computer and sends the audio to Clipy for the
-transcript, and Cloud uploads the recording so you get a link to share. See [Where your data goes](#where-your-data-goes) and
-[hosted vs. local](docs/hosted-vs-local.md).
+hosted Clipy app signed in, Local keeps the video and screenshots on your computer and sends the audio to Clipy for the
+transcript, unless you [turn that off](#keep-recordings-on-your-computer), and Cloud uploads the recording so you get a
+link to share. See [Where your data goes](#where-your-data-goes) and [hosted vs. local](docs/hosted-vs-local.md).
 
 ## Contribute
 

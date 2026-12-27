@@ -12,6 +12,7 @@ import {
 import { TRANSCRIPTION_PROVIDERS, transcriptionProvider } from "../../edition-local/transcriptionProviders";
 import { getClipyTranscription, setClipyTranscription, type ClipyTranscriptionDto } from "../../lib/bridge";
 import { deviceName, hasAppleSpeech } from "../../lib/platform";
+import { RecordingsOnDevice } from "./RecordingsOnDevice";
 import { Badge, Icon, InfoTip, InlineSelect, SectionTitle, type IconName } from "./ui";
 
 /** Where speech becomes text for Dictate and Show. Signed in, recordings always use Clipy cloud. */
@@ -347,6 +348,7 @@ export function TranscribeWith({ onChange }: { onChange?: (where: Where) => void
           </p>
         )}
       </div>
+      {cloud && <RecordingsOnDevice />}
     </>
   );
 }

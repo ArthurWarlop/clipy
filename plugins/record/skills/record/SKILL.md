@@ -38,7 +38,7 @@ share a video file or a link with `/watch` instead, and stop.
 
 Run `command -v clipy`. If it prints a path, run `clipy --version`. Use `clipy`
 in the commands below when the version is 0.20.0 or later. Otherwise, or when
-`command -v` prints nothing, use `npx -y @clipy/cli@0.28.0` in place of
+`command -v` prints nothing, use `npx -y @clipy/cli@0.29.0` in place of
 `clipy` (it needs Node.js 18.17 or later). Do not install anything globally
 without asking.
 
@@ -63,6 +63,10 @@ not clear, leave `--display` out.
   moments. With Clipy Local they
   go only to a provider the user configured. Never drop `--local`, and never
   upload the recording unless the user asks.
+- If the user wants nothing to leave their computer ("keep this local", "don't
+  send the audio"), add `--on-device`: a speech model on their computer writes
+  the transcript. When the command does not know the flag, or says the app
+  cannot keep the recording there, tell the user and record nothing.
 - `--mic` records the user's voice. They asked to record and will talk you
   through it, so their microphone is part of what they asked for. System audio
   is on too.

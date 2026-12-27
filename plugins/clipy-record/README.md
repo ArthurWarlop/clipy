@@ -134,7 +134,8 @@ validator is MIT. Read it at [arecformat.org](https://arecformat.org).
   moments and name the recording. While you are signed in, on a Mac or a PC,
   the audio and the words in your Clipy dictionary also go through Clipy to its
   speech provider, Deepgram, to make the transcript. Clipy lists every provider at
-  [clipy.online/trust](https://clipy.online/trust).
+  [clipy.online/trust](https://clipy.online/trust). To keep Local recordings
+  entirely on your computer, run `clipy speech on-device`.
 - With Clipy Local, Clipy sends nothing from your computer unless you add a
   transcription or model provider yourself.
 - In a cloud session, after you sign in, the plugin saves the key and sets it
@@ -148,7 +149,7 @@ validator is MIT. Read it at [arecformat.org](https://arecformat.org).
   to record. The plugin doesn't send that list anywhere.
 - The normal Clipy recording indicator is visible the whole time.
 - What the plugin downloads, and from where: when the Clipy CLI is not
-  installed, `npx -y @clipy/cli@0.28.0` fetches that exact version from the
+  installed, `npx -y @clipy/cli@0.29.0` fetches that exact version from the
   npm registry. Nothing else is downloaded by the plugin.
 
 ## Open source

@@ -1987,6 +1987,15 @@ export function setClipyTranscription(on: boolean): Promise<ClipyTranscriptionDt
   return invoke<ClipyTranscriptionDto>("set_clipy_transcription", { on });
 }
 
+/** Recordings made on this computer stay on it, although someone is signed in. Official app only. */
+export function getRecordingsOnDevice(): Promise<boolean> {
+  return invoke<boolean>("get_recordings_on_device");
+}
+
+export function setRecordingsOnDevice(on: boolean): Promise<boolean> {
+  return invoke<boolean>("set_recordings_on_device", { on });
+}
+
 export function downloadTranscriptionModel(model: string): Promise<void> {
   return invoke<void>("download_transcription_model", { model });
 }

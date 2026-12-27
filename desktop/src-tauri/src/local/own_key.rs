@@ -82,6 +82,10 @@ pub(crate) fn chosen<R: Runtime>(app: &AppHandle<R>) -> OwnKey {
 /// signing in while a guest take is processing never sends it to Clipy (a
 /// Retry decides again).
 pub(crate) fn chosen_for_take<R: Runtime>(app: &AppHandle<R>, dir: &Path) -> OwnKey {
+    // Set to stay on this computer: no provider either, only the engine here.
+    if super::stays_on_device(dir) {
+        return OwnKey::Off;
+    }
     if !super::is_talk_take(dir) && !made_signed_out(dir) {
         if let Some(clipy) = clipy_for_recordings(app) {
             return clipy;

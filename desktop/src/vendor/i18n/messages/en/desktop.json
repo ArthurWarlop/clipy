@@ -801,7 +801,12 @@
     "transcribeWith": {
       "title": "Transcribe with",
       "intro": "One choice for Clipy Talk, Clipy Show and recordings.",
-      "introCloud": "For Clipy Talk and Clipy Show. While you're signed in, recordings are always transcribed by Clipy cloud.",
+      "onDevice": {
+        "title": "Keep recordings on this {device}",
+        "subtitle": "Off: Clipy transcribes them online, which is faster and more accurate. On: nothing is sent, and the speech model below does it.",
+        "more": "This covers the recordings saved on this {device}, also the ones Claude Code and other agents start. With it on, key moments are picked on this {device} too. Cloud recordings are still uploaded, and Clipy Show follows the choice above."
+      },
+      "introCloud": "For Clipy Talk and Clipy Show. While you're signed in, Clipy cloud transcribes your recordings, unless you keep them on this computer below.",
       "beta": "Beta",
       "device": {
         "title": "On this {device}",

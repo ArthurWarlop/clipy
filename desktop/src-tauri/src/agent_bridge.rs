@@ -93,7 +93,13 @@ use crate::types::{AudioOptionsDto, CaptureSourceDto, RecordingMode, RecordingPh
 /// official app ignores the field and uploads, so the CLI sends it only to an
 /// app that advertises local takes, and checks that `start` echoes
 /// `local: true` before it trusts the take to stay on this computer.
-const PROTOCOL_VERSION: u32 = 4;
+///
+/// 5 (was 4): a local `start` accepts `"onDevice": true`, and nothing from the
+/// take is then sent to Clipy although someone is signed in. The discovery
+/// file and `status` say `onDevice: true`, and `start` echoes `onDevice` as
+/// the take was marked. An older app ignores the field and sends the audio,
+/// so the CLI never records with it.
+const PROTOCOL_VERSION: u32 = 5;
 const DEFAULT_MAX_SEC: u64 = 600;
 const HARD_CAP_SEC: u64 = 1800;
 /// Max marks per session. MUST NOT exceed the server's narration cap
@@ -168,11 +174,15 @@ static COMMAND_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 /// An agent's `start` is under way and its [`SESSION`] does not exist yet.
 static STARTING: AtomicBool = AtomicBool::new(false);
 
+/// The `start` under way asked for a take that stays on this computer.
+static STARTING_ON_DEVICE: AtomicBool = AtomicBool::new(false);
+
 /// Sets [`STARTING`] until dropped, so no early return leaves it set.
 struct Starting;
 
 impl Starting {
-    fn begin() -> Self {
+    fn begin(on_device: bool) -> Self {
+        STARTING_ON_DEVICE.store(on_device, Ordering::SeqCst);
         STARTING.store(true, Ordering::SeqCst);
         Self
     }
@@ -181,6 +191,7 @@ impl Starting {
 impl Drop for Starting {
     fn drop(&mut self) {
         STARTING.store(false, Ordering::SeqCst);
+        STARTING_ON_DEVICE.store(false, Ordering::SeqCst);
     }
 }
 
@@ -405,6 +416,9 @@ struct BridgeRequest {
     /// Ignored by Clipy Local, whose takes are always Local.
     #[serde(default)]
     local: bool,
+    /// With `local`: nothing from the take is sent to Clipy.
+    #[serde(default, rename = "onDevice")]
+    on_device: bool,
 }
 
 /// Wire shape:
@@ -482,6 +496,10 @@ struct BridgeDiscovery<'a> {
     /// before protocol 4, whose official edition always uploads.
     #[serde(rename = "localTakes")]
     local_takes: bool,
+    /// Whether `start` honours `"onDevice": true`. Clipy Local sends nothing
+    /// to Clipy, so it has nothing to honour.
+    #[serde(rename = "onDevice")]
+    on_device: bool,
     /// `std::env::consts::OS` of the app (`macos`, `windows`, `linux`).
     /// Additive: absent in files from older apps.
     platform: &'a str,
@@ -595,6 +613,7 @@ async fn run(app: AppHandle) -> Result<()> {
         protocol_version: PROTOCOL_VERSION,
         edition: EDITION,
         local_takes: true,
+        on_device: crate::edition::CLOUD,
         platform: std::env::consts::OS,
     })?;
     write_discovery_file(&discovery_path, &discovery)?;
@@ -738,11 +757,20 @@ fn cmd_status(app: &AppHandle) -> String {
         "protocolVersion": PROTOCOL_VERSION,
         "edition": EDITION,
         "localTakes": true,
+        "onDevice": crate::edition::CLOUD,
+        "recordingsOnDevice": recordings_on_device(app),
         "platform": std::env::consts::OS,
         "phase": format!("{:?}", dto.phase),
         "signedIn": auth.bearer_token().is_some(),
         "agentSession": session_json,
     }))
+}
+
+/// The person set every recording on this computer to stay here (Settings,
+/// Transcription), so the CLI does not say the audio is sent.
+
+fn recordings_on_device(_app: &AppHandle) -> bool {
+    true
 }
 
 /// Enumerate capturable displays + windows so an agent can pick one and pass
@@ -767,9 +795,12 @@ fn agent_bearer(_app: &AppHandle, _mode: RecordingMode) -> Result<String, String
 /// The checks a Local take runs before capture, the same as the
 /// start_recording command: in the official app, sign-in and recording
 /// access; in both, screen and speech permissions. Uploading takes need none.
-async fn agent_preflight(app: &AppHandle, mode: RecordingMode) -> Result<(), String> {
+async fn agent_preflight(app: &AppHandle, mode: RecordingMode, mic: bool) -> Result<(), String> {
     if mode != RecordingMode::Local {
         return Ok(());
+    }
+    if mic {
+        crate::local::on_device_speech_ready(app).map_err(|err| err_json("no_speech_model", &format!("{err:#}")))?;
     }
     crate::local::preflight_new_recording(app)
         .await
@@ -824,7 +855,10 @@ async fn cmd_start(app: &AppHandle, req: BridgeRequest) -> String {
         .unwrap_or(DEFAULT_MAX_SEC)
         .clamp(1, HARD_CAP_SEC);
 
-    if let Err(err) = agent_preflight(app, mode).await {
+    // Before the checks: a take that stays here needs an engine that runs here.
+    let _starting = Starting::begin(mode == RecordingMode::Local && req.on_device);
+    let mic = req.audio.as_ref().and_then(|audio| audio.include_mic).unwrap_or(false);
+    if let Err(err) = agent_preflight(app, mode, mic).await {
         return err;
     }
 
@@ -836,7 +870,6 @@ async fn cmd_start(app: &AppHandle, req: BridgeRequest) -> String {
     // the agent asked for a Local take, no countdown: the agent wants frames
     // now, not a 3-2-1 overlay.
     let audio = agent_audio_options(req.audio.as_ref());
-    let _starting = Starting::begin();
     let recording_id = match rec
         .start(
             app,
@@ -955,6 +988,7 @@ async fn cmd_start(app: &AppHandle, req: BridgeRequest) -> String {
         // Always echoed for a Local take: the CLI aborts a start without it.
         started["local"] = serde_json::Value::Bool(true);
         if let Ok(dir) = crate::local::directory(app, &recording_id_str) {
+            started["onDevice"] = serde_json::Value::Bool(crate::local::stays_on_device(&dir));
             // `stop` hands the AREC to the agent, so the finished take leaves
             // the clipboard and the screen alone.
             if let Err(err) = crate::local::mark_agent_take(&dir) {
@@ -1315,7 +1349,7 @@ mod tests {
     #[test]
     fn an_agents_take_is_known_while_it_is_starting() {
         assert!(!take_in_progress());
-        let starting = Starting::begin();
+        let starting = Starting::begin(true);
         assert!(take_in_progress());
         drop(starting);
         assert!(!take_in_progress());
@@ -1439,6 +1473,10 @@ mod tests {
         let req: BridgeRequest =
             serde_json::from_str(r#"{"token":"t","cmd":"start"}"#).expect("parses");
         assert!(!req.local, "an older CLI's start must not become a local take");
+        assert!(!req.on_device, "the audio goes to Clipy unless a start asks otherwise");
+        let req: BridgeRequest =
+            serde_json::from_str(r#"{"token":"t","cmd":"start","local":true,"onDevice":true}"#).expect("parses");
+        assert!(req.on_device);
     }
 
     #[test]
@@ -1451,12 +1489,14 @@ mod tests {
             protocol_version: PROTOCOL_VERSION,
             edition: EDITION,
             local_takes: true,
+            on_device: crate::edition::CLOUD,
             platform: std::env::consts::OS,
         })
         .expect("serializes");
         assert_eq!(json["localTakes"], true);
         assert_eq!(json["platform"], std::env::consts::OS);
-        assert!(PROTOCOL_VERSION >= 4);
+        assert_eq!(json["onDevice"], crate::edition::CLOUD);
+        assert!(PROTOCOL_VERSION >= 5);
     }
 
     /// The CLI's side of the transport, on a real socket: connect, write one

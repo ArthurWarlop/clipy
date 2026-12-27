@@ -76,6 +76,9 @@ longer (up to 29 minutes).
   the words in your Clipy dictionary are sent through Clipy to its speech
   provider, Deepgram, to make the transcript.
   Clipy lists every provider at [clipy.online/trust](https://clipy.online/trust).
+  To keep it all on your computer, tell Claude so when you run `/record`, or run
+  `clipy speech on-device` once for every recording. A speech model on your
+  computer then writes the transcript, and nothing goes to Clipy.
 - With the Clipy app, the transcript text, the names of what you clicked, a
   sample of your clicks, pointer movements and key presses, and the size of the
   recorded area go to Clipy, and through it to its model provider, OpenRouter,
@@ -94,7 +97,7 @@ longer (up to 29 minutes).
   is in, and asks Clipy for the list of screens and open windows, only to pick
   the screen to record. Claude sees that list; Clipy's servers do not.
 - What the plugin downloads, and from where: when the Clipy CLI is not
-  installed, `npx -y @clipy/cli@0.28.0` fetches that exact version from the
+  installed, `npx -y @clipy/cli@0.29.0` fetches that exact version from the
   npm registry. Nothing else is downloaded by the plugin.
 
 ## More
