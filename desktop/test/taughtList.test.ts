@@ -1,12 +1,10 @@
-import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl";
 import { describe, expect, it } from "vitest";
+import desktop from "../src/vendor/i18n/messages/en/desktop.json";
 import { TaughtList } from "../src/components/recorder/DoTab";
 import type { ActTaught } from "../src/lib/bridge";
-
-const desktop = JSON.parse(readFileSync(new URL("../../i18n/messages/en/desktop.json", import.meta.url), "utf8"));
 
 function page(taught: ActTaught[]) {
   const list = createElement(TaughtList, { taught, saving: false, onTeach: async () => true, onForget: () => {} });

@@ -1,22 +1,27 @@
-import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl";
 import { describe, expect, it } from "vitest";
+import en from "../src/vendor/i18n/messages/en/desktop.json";
+import es from "../src/vendor/i18n/messages/es/desktop.json";
+import hi from "../src/vendor/i18n/messages/hi/desktop.json";
+import ja from "../src/vendor/i18n/messages/ja/desktop.json";
+import ptBR from "../src/vendor/i18n/messages/pt-BR/desktop.json";
+import zhCN from "../src/vendor/i18n/messages/zh-CN/desktop.json";
 import { ControlModel } from "../src/components/recorder/DoTab";
 import type { ActControlModel } from "../src/lib/bridge";
 
-const LOCALES = ["en", "es", "hi", "ja", "pt-BR", "zh-CN"] as const;
-type Locale = (typeof LOCALES)[number];
+// Imported, not read with node:fs: the public repository has the catalogs in
+// another folder, and the export rewrites imports only.
+const CATALOGS = { en, es, hi, ja, "pt-BR": ptBR, "zh-CN": zhCN };
+type Locale = keyof typeof CATALOGS;
 
 const fresh: ActControlModel = { runs: true, on: false, installed: false, downloading: false, keptBytes: 0, sizeBytes: 3_193_123_456 };
 
 function page(model: ActControlModel, locale: Locale = "en") {
-  const file = new URL(`../../i18n/messages/${locale}/desktop.json`, import.meta.url);
-  const desktop = JSON.parse(readFileSync(file, "utf8"));
   const card = createElement(ControlModel, { model, saving: false, onSave: () => {}, onChanged: () => {} });
   const html = renderToStaticMarkup(
-    createElement(IntlProvider, { locale, messages: { desktop }, timeZone: "UTC", children: card }),
+    createElement(IntlProvider, { locale, messages: { desktop: CATALOGS[locale] }, timeZone: "UTC", children: card }),
   );
   return html.replace(/<[^>]*>/g, "|");
 }
@@ -70,7 +75,7 @@ describe("the card for the model that picks controls", () => {
   });
 
   it("speaks every language of the app", () => {
-    const words = LOCALES.map((locale) => page(fresh, locale));
+    const words = (Object.keys(CATALOGS) as Locale[]).map((locale) => page(fresh, locale));
     for (const text of words) {
       expect(text).toContain("3.2 GB");
       expect(text).not.toContain("desktop.settings");

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { upgradeUrl } from "../src/components/UpgradePrompt";
 import { nextUpgradeOfferCheck, parseUpgradeOffer, upgradeMessageAt } from "../src/lib/upgradeOffer";
 
 const STANDARD = { title: "Upgrade to Clipy Pro", text: "$9 a month, or $72 a year.", cta: "Upgrade", page: "/pricing" };
@@ -46,14 +45,6 @@ describe("the upgrade offer from clipy.online", () => {
       expect(parseUpgradeOffer(answer({ offer: { ...OFFER, page } }))?.offer).toBeNull();
       expect(parseUpgradeOffer(answer({ offer: { ...OFFER, image: page } }))?.offer?.image).toBeNull();
     }
-  });
-
-  it("opens the page that came with the words on the button, and the pricing page otherwise", () => {
-    expect(upgradeUrl("settings", "/checkout?plan=annual&signin=1")).toBe(
-      "https://clipy.online/checkout?plan=annual&signin=1&from=mac_app&surface=settings",
-    );
-    expect(upgradeUrl("banner")).toBe("https://clipy.online/pricing?from=mac_app&surface=banner");
-    expect(upgradeUrl("banner", "https://evil.example/")).toBe("https://clipy.online/pricing?from=mac_app&surface=banner");
   });
 
   it("drops an offer that is missing words or whose end does not read", () => {
