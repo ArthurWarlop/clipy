@@ -608,7 +608,7 @@ mod imp {
         let (preferred, region) = crate::local::system_languages();
         let dictation = crate::dictation_language::current();
         let language =
-            choice::missing_language(in_use.as_str(), dictation, &preferred, region.as_deref())?;
+            choice::missing_language(in_use.as_str(), &dictation, &preferred, region.as_deref())?;
         Some(super::MoreLanguages { language, size_mb: model.download_bytes() / 1_000_000 })
     }
 

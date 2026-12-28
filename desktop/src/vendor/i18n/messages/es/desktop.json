@@ -315,6 +315,22 @@
       "percent": "{percent} %"
     }
   },
+  "upgradeOffer": {
+    "standard": {
+      "title": "Mejorar a Clipy Pro",
+      "text": "{monthly} al mes o {yearly} al año.",
+      "firstYear": "{monthly} al mes o {price} el primer año.",
+      "cta": "Mejorar"
+    },
+    "sale": {
+      "title": "{sale}: Pro por {price}",
+      "text": "El primer año; luego, {listPrice} al año."
+    },
+    "assigned": {
+      "text": "Se aplica automáticamente en el pago. No hay que escribir ningún código.",
+      "cta": "Usar mi oferta"
+    }
+  },
   "local": {
     "expiry": {
       "kept": "Conservada",

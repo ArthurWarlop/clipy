@@ -283,9 +283,9 @@ fn corrects_itself(text: &str) -> bool {
 pub(crate) fn start(app: &AppHandle) -> Option<(Feed, Stream)> {
     let (bearer, base_url) = crate::local::clipy_cloud_credentials(app)?;
     let words = crate::transcription_dictionary::saved_prompt_words();
-    // Settings → Transcription → Dictation language, read per dictation.
+    // Settings → Transcription → Dictation languages, read per dictation.
     let choice = crate::dictation_language::stream_choice(
-        crate::dictation_language::current(),
+        &crate::dictation_language::current(),
         system_locale().as_deref(),
     );
     let (tx, rx) = mpsc::unbounded_channel();
@@ -457,6 +457,8 @@ async fn run(
             bearer,
             id: id.to_string(),
             opus: grant["clip"]["opus"] == true,
+            // Clipy knows it from the token request.
+            speech: None,
         };
         return run_clip(clip, &words, audio).await;
     }
@@ -471,6 +473,7 @@ async fn run(
             bearer: bearer.clone(),
             id: String::new(),
             opus: true,
+            speech: choice.speech(),
         };
         let segments = match scribe_or_whole(url, audio, &usage, &progress, clip, &words).await? {
             Scribed::Live(segments) => {
@@ -787,6 +790,8 @@ struct Clip {
     id: String,
     /// Clipy takes the audio compressed.
     opus: bool,
+    /// The language picked by hand, for a whole take.
+    speech: Option<String>,
 }
 
 impl Clip {
@@ -860,7 +865,8 @@ impl Clip {
 
     /// Sends a whole dictation as one request, after its stream ended with `failed`.
     async fn whole(&self, samples: &[i16], words: &[String], failed: &str, press: &str) -> Result<Heard> {
-        let query = [("dictation", "1"), ("failed", failed), ("press", press)];
+        let mut query = vec![("dictation", "1"), ("failed", failed), ("press", press)];
+        query.extend(self.speech.as_deref().map(|speech| ("speech", speech)));
         let mut body = self.body(samples.to_vec()).await;
         if body.0 != "audio/ogg" {
             body = ("audio/wav", wav(samples));
@@ -1269,7 +1275,7 @@ mod tests {
             bearer,
             std::env::var("CLIPY_STREAM_TEST_URL").unwrap_or_else(|_| "https://clipy.online".into()),
             words,
-            crate::dictation_language::stream_choice(crate::dictation_language::AUTO, Some("en-US")),
+            crate::dictation_language::stream_choice(&[], Some("en-US")),
             allowed,
             rx,
             Arc::default(),
@@ -1355,7 +1361,7 @@ mod tests {
     }
 
     fn clip_at(base_url: String) -> Clip {
-        Clip { http: reqwest::Client::new(), base_url, direct_url: None, bearer: "t".into(), id: "clip-1".into(), opus: false }
+        Clip { http: reqwest::Client::new(), base_url, direct_url: None, bearer: "t".into(), id: "clip-1".into(), opus: false, speech: None }
     }
 
     #[tokio::test]
@@ -1677,10 +1683,12 @@ mod tests {
         drop(tx);
         let (usage, progress) = (test_usage(), Progress::default());
         let started = Instant::now();
-        let scribed = scribe_or_whole(url, rx, &usage, &progress, clip_at(base), &[]).await;
+        let clip = Clip { speech: Some("ar".into()), ..clip_at(base) };
+        let scribed = scribe_or_whole(url, rx, &usage, &progress, clip, &[]).await;
         assert!(matches!(scribed.unwrap(), Scribed::Whole(_)));
         assert!(started.elapsed() < FINAL_WAIT);
         assert!(seen.lock().unwrap()[0].0.contains("failed=timeout"));
+        assert!(seen.lock().unwrap()[0].0.contains("speech=ar"));
         assert!(SLOW.is_on(Instant::now()));
     }
 
@@ -1848,18 +1856,19 @@ mod tests {
 
     #[test]
     fn token_request_carries_the_language_tag_and_words() {
-        use crate::dictation_language::{stream_choice, AUTO, HINDI_ENGLISH};
-        let body = token_request(&stream_choice(AUTO, Some("en_IN")), &["Codasera".to_string(), "codasera".into()]);
+        use crate::dictation_language::stream_choice;
+        let body = token_request(&stream_choice(&[], Some("en_IN")), &["Codasera".to_string(), "codasera".into()]);
         assert_eq!(body["languages"], json!(["en-IN"]));
         assert_eq!(body["languageMode"], json!("auto"));
         assert_eq!(body["keyterms"], json!(["Codasera"]));
         assert_eq!(body["client"], json!(client_name()));
         assert_eq!(body["pieces"], json!(true));
         assert_eq!(body["scribe"], json!(true));
-        assert_eq!(token_request(&stream_choice(AUTO, None), &[])["languages"], json!([]));
-        let mixed = token_request(&stream_choice(HINDI_ENGLISH, Some("en_IN")), &[]);
-        assert_eq!(mixed["languages"], json!(["hi-IN", "en-IN"]));
+        assert_eq!(token_request(&stream_choice(&[], None), &[])["languages"], json!([]));
+        let mixed = token_request(&stream_choice(&["en", "hi"], Some("en_IN")), &[]);
+        assert_eq!(mixed["languages"], json!(["en-IN", "hi"]));
         assert_eq!(mixed["languageMode"], json!("mixed"));
+        assert_eq!(token_request(&stream_choice(&["ar"], Some("en_IN")), &[])["languageMode"], json!("picked"));
     }
 
     #[test]

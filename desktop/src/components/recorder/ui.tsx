@@ -669,7 +669,8 @@ export interface MenuItem<T extends string> {
 
 /**
  * Floating menu anchored under a row. Owns its own outside-click/Escape
- * dismissal so callers only track `open`.
+ * dismissal so callers only track `open`. With a list as its `value` it is
+ * for picking several, and stays open.
  */
 export function Menu<T extends string>({
   open,
@@ -683,7 +684,7 @@ export function Menu<T extends string>({
   open: boolean;
   onClose: () => void;
   items: MenuItem<T>[];
-  value: T;
+  value: T | readonly T[];
   onSelect: (v: T) => void;
   onAction?: (v: T) => void;
   ariaLabel: string;
@@ -710,16 +711,17 @@ export function Menu<T extends string>({
     };
   }, [open, onClose]);
   if (!open) return null;
+  const several = Array.isArray(value);
   const primary = items.filter((i) => !i.more);
   const more = items.filter((i) => i.more);
   const renderItem = (item: MenuItem<T>) => {
-    const selected = item.value === value;
+    const selected = several ? value.includes(item.value) : item.value === value;
     const disabled = item.disabled === true;
     const action = item.action && onAction ? item.action : null;
     const pick = () => {
       if (disabled) return;
       onSelect(item.value);
-      onClose();
+      if (!several) onClose();
     };
     const act = () => {
       if (disabled) return;
@@ -731,7 +733,7 @@ export function Menu<T extends string>({
     return (
       <div
         key={item.value}
-        role="menuitemradio"
+        role={several ? "menuitemcheckbox" : "menuitemradio"}
         aria-checked={selected}
         aria-disabled={disabled || undefined}
         tabIndex={disabled ? -1 : 0}

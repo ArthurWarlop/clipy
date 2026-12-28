@@ -115,7 +115,7 @@ export interface SettingsSheetProps {
   /** The account's real plan; `isPro` above is the resolution gate, which
    *  local recordings also lift. */
   accountIsPro: boolean;
-  onUpgradePlan: () => void;
+  onUpgradePlan: (page?: string) => void;
   countdownSeconds: number;
   onCountdown: (seconds: number) => void;
   webcamMirrored: boolean;
@@ -501,7 +501,7 @@ export function SettingsSheet(p: SettingsSheetProps) {
                 </button>
               )}
             </div>}
-            {!LOCAL_EDITION && p.user && !p.accountIsPro && <PlanRow onUpgrade={() => act(p.onUpgradePlan)} />}
+            {!LOCAL_EDITION && p.user && !p.accountIsPro && <PlanRow onUpgrade={(page) => act(() => p.onUpgradePlan(page))} />}
 
             <SectionTitle>{t("sections.language")}</SectionTitle>
             <SettingRow

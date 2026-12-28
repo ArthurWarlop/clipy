@@ -2051,19 +2051,19 @@ export default function Home({ user, onCloud, initialLocal = false, onUseWithout
   };
 
   /** Opens the upgrade page; throws a message the caller shows. */
-  const openUpgrade = async (surface: string) => {
+  const openUpgrade = async (surface: string, page?: string) => {
     if (LOCAL_EDITION) return;
     upgradeOpenedRef.current = true;
     try {
-      await open(upgradeUrl(surface));
+      await open(upgradeUrl(surface, page));
     } catch (err) {
       throw new Error(t("home.errors.openUpgrade", { error: String(err) }));
     }
   };
-  const handleUpgrade = async (surface: string) => {
+  const handleUpgrade = async (surface: string, page?: string) => {
     setError(null);
     try {
-      await openUpgrade(surface);
+      await openUpgrade(surface, page);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -2936,7 +2936,7 @@ export default function Home({ user, onCloud, initialLocal = false, onUseWithout
         isPro: isPro || recordingMode === "local",
         onResolution: (maxHeight) => setVideoOptions((prev) => ({ ...prev, maxHeight })),
         onUpgrade: () => openUpgrade("resolution"),
-        onUpgradePlan: () => openUpgrade("settings"),
+        onUpgradePlan: (page) => openUpgrade("settings", page),
         accountIsPro: isPro,
         countdownSeconds: countdownSeconds,
         onCountdown: setCountdownSeconds,
@@ -3270,7 +3270,7 @@ export default function Home({ user, onCloud, initialLocal = false, onUseWithout
             quota={gate.quota}
             offer={gate.offer}
             fallbackMessage={gateMessage}
-            onUpgrade={() => void handleUpgrade("gate")}
+            onUpgrade={(page) => void handleUpgrade("gate", page)}
             onRecheck={() => void recheckGate()}
             onRecordLocally={
               gate.localAllowed
@@ -3284,6 +3284,7 @@ export default function Home({ user, onCloud, initialLocal = false, onUseWithout
             openSourceInPlace={Boolean(onUseWithoutAccount)}
             rechecking={gateRechecking}
             stillGated={gateStillOn}
+            onLayoutChange={scheduleFit}
           />
         )}
 
@@ -3779,7 +3780,7 @@ export default function Home({ user, onCloud, initialLocal = false, onUseWithout
       )}
 
       {showUpgrade && !introduceShow && (
-        <UpgradeBanner onUpgrade={() => void handleUpgrade("banner")} />
+        <UpgradeBanner onUpgrade={(page) => void handleUpgrade("banner", page)} onLayoutChange={scheduleFit} />
       )}
 
       {(LOCAL_EDITION || !user) && !introduceShow && phase === "idle" && captureSetupComplete && <LocalPitchBanner onSignIn={LOCAL_EDITION ? undefined : onCloud} />}

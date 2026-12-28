@@ -315,6 +315,22 @@
       "percent": "{percent}%"
     }
   },
+  "upgradeOffer": {
+    "standard": {
+      "title": "Upgrade to Clipy Pro",
+      "text": "{monthly} a month, or {yearly} a year.",
+      "firstYear": "{monthly} a month, or {price} for your first year.",
+      "cta": "Upgrade"
+    },
+    "sale": {
+      "title": "{sale}: Pro for {price}",
+      "text": "First year, then {listPrice} a year."
+    },
+    "assigned": {
+      "text": "Applied automatically at checkout. No code to enter.",
+      "cta": "Use my offer"
+    }
+  },
   "local": {
     "expiry": {
       "kept": "Kept",
@@ -719,17 +735,14 @@
         }
       },
       "language": {
-        "title": "Dictation language",
+        "title": "Dictation languages",
         "subtitleAuto": "Follows this computer's language: {language}.",
         "subtitleAutoUnknown": "Follows this computer's language.",
         "subtitleEnglish": "Clipy cloud listens for English only, which keeps names and terms most accurate.",
-        "subtitleMixed": "For switching between Hindi and English mid-sentence.",
-        "moreMixed": "Names and terms can be less accurate than with one language.",
-        "subtitleOne": "Clipy cloud listens for {language}.",
+        "moreSeveral": "Names and terms can be less accurate than with one language.",
+        "subtitlePicked": "Clipy cloud listens for {languages}.",
         "auto": "Automatic ({language})",
-        "autoUnknown": "Automatic",
-        "english": "English",
-        "hindiEnglish": "Hindi + English (mixed)"
+        "autoUnknown": "Automatic"
       },
       "dictionary": {
         "title": "Dictionary",

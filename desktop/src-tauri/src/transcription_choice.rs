@@ -414,13 +414,13 @@ const REGION_LANGUAGES: [(&str, &str); 31] = [
 /// A language that somebody probably speaks to Do and that `in_use` does not
 /// transcribe, as a primary subtag. An English model turns Hindi into English
 /// nonsense, which nobody would take for a missing model. `dictation`: the
-/// Dictation language chosen in Settings (`hi+en`). `preferred`: the system's
+/// Dictation languages picked in Settings. `preferred`: the system's
 /// languages, the first first. `region`: where it is. What the person chose
 /// counts before where they are.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub fn missing_language(
     in_use: &str,
-    dictation: &str,
+    dictation: &[&str],
     preferred: &[String],
     region: Option<&str>,
 ) -> Option<String> {
@@ -433,8 +433,9 @@ pub fn missing_language(
         let known = |(place, _): &&(&str, &str)| place.eq_ignore_ascii_case(region);
         REGION_LANGUAGES.iter().find(known).map(|(_, language)| *language)
     });
-    let chosen = dictation.split('+');
-    chosen
+    dictation
+        .iter()
+        .copied()
         .chain(preferred.iter().map(String::as_str))
         .chain(region)
         .filter_map(|tag| primary_subtag(Some(tag)))
@@ -474,26 +475,26 @@ mod tests {
     #[test]
     fn a_language_that_the_model_in_use_does_not_know_is_found() {
         let langs = |tags: &[&str]| tags.iter().map(|t| t.to_string()).collect::<Vec<_>>();
-        let missing = |model, dictation, preferred: &[&str], region| {
+        let missing = |model, dictation: &[&str], preferred: &[&str], region| {
             missing_language(model, dictation, &langs(preferred), region)
         };
         let english = PARAKEET_ANE_EN;
         // An English Mac in India, and one that lists Hindi second.
-        assert_eq!(missing(english, "auto", &["en-IN"], Some("IN")).as_deref(), Some("hi"));
-        assert_eq!(missing(english, "auto", &["en-US", "hi-IN"], Some("US")).as_deref(), Some("hi"));
+        assert_eq!(missing(english, &[], &["en-IN"], Some("IN")).as_deref(), Some("hi"));
+        assert_eq!(missing(english, &[], &["en-US", "hi-IN"], Some("US")).as_deref(), Some("hi"));
         // What was chosen comes first.
-        assert_eq!(missing(english, "ja", &["en-IN"], Some("IN")).as_deref(), Some("ja"));
-        assert_eq!(missing(english, "hi+en", &["en-US"], Some("US")).as_deref(), Some("hi"));
-        assert_eq!(missing(english, "auto", &["en-US"], Some("US")), None);
-        assert_eq!(missing(english, "auto", &["en-GB"], None), None);
+        assert_eq!(missing(english, &["ja"], &["en-IN"], Some("IN")).as_deref(), Some("ja"));
+        assert_eq!(missing(english, &["en", "hi"], &["en-US"], Some("US")).as_deref(), Some("hi"));
+        assert_eq!(missing(english, &[], &["en-US"], Some("US")), None);
+        assert_eq!(missing(english, &[], &["en-GB"], None), None);
         // German is known to one model and not to the other.
-        assert_eq!(missing(english, "auto", &["en-US", "de-DE"], None).as_deref(), Some("de"));
-        assert_eq!(missing(PARAKEET_ANE_ULTRA, "auto", &["en-US", "de-DE"], Some("DE")), None);
+        assert_eq!(missing(english, &[], &["en-US", "de-DE"], None).as_deref(), Some("de"));
+        assert_eq!(missing(PARAKEET_ANE_ULTRA, &[], &["en-US", "de-DE"], Some("DE")), None);
         for all in [NEMOTRON_ANE, WHISPER_TURBO, WHISPER_SMALL] {
-            assert_eq!(missing(all, "auto", &["en-IN", "hi-IN"], Some("IN")), None, "{all}");
+            assert_eq!(missing(all, &[], &["en-IN", "hi-IN"], Some("IN")), None, "{all}");
         }
         // No model here knows it.
-        assert_eq!(missing(english, "auto", &["en-US", "ta-IN"], None), None);
+        assert_eq!(missing(english, &[], &["en-US", "ta-IN"], None), None);
         for (_, language) in REGION_LANGUAGES {
             assert!(NEMOTRON_LANGUAGES.contains(&language), "{language}");
         }

@@ -836,6 +836,15 @@ export function coerceOffer(value: unknown): RecordingOffer | null {
 }
 
 /**
+ * The server's upgrade text and running offer, unchecked: `lib/upgradeOffer.ts`
+ * reads it. Null when the lookup failed.
+ */
+export async function getUpgradeOffer(locale: string): Promise<unknown> {
+  if (LOCAL_EDITION) return null;
+  return invoke<unknown>("get_upgrade_offer", { locale });
+}
+
+/**
  * The recording gate for the signed-in account, so a gated user sees the card
  * before picking a source instead of after the countdown.
  *
@@ -1913,10 +1922,9 @@ export function setDictationStyle(style: DictationStyleId): Promise<DictationSty
 
 /** Dictation languages, the ids `dictation_language.rs` stores. */
 export const DICTATION_LANGUAGE_IDS = [
-  "auto",
   "en",
-  "hi+en",
   "hi",
+  "ar",
   "es",
   "fr",
   "de",
@@ -1936,17 +1944,18 @@ export type DictationLanguageId = (typeof DICTATION_LANGUAGE_IDS)[number];
 export interface DictationLanguageDto {
   /** False in Clipy Local, which has no Clipy cloud to dictate with. */
   supported: boolean;
-  language: DictationLanguageId;
+  /** None is Automatic. */
+  languages: DictationLanguageId[];
   /** This computer's language tag (`en-IN`), or null when unreadable. */
   device: string | null;
 }
 
-export function getDictationLanguage(): Promise<DictationLanguageDto> {
-  return invoke<DictationLanguageDto>("get_dictation_language");
+export function getDictationLanguages(): Promise<DictationLanguageDto> {
+  return invoke<DictationLanguageDto>("get_dictation_languages");
 }
 
-export function setDictationLanguage(language: DictationLanguageId): Promise<DictationLanguageDto> {
-  return invoke<DictationLanguageDto>("set_dictation_language", { language });
+export function setDictationLanguages(languages: DictationLanguageId[]): Promise<DictationLanguageDto> {
+  return invoke<DictationLanguageDto>("set_dictation_languages", { languages });
 }
 
 export interface ClipyTranscriptionDto {

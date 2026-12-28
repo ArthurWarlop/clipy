@@ -315,6 +315,22 @@
       "percent": "{percent}%"
     }
   },
+  "upgradeOffer": {
+    "standard": {
+      "title": "Clipy Pro में अपग्रेड करें",
+      "text": "{monthly} प्रति माह, या {yearly} प्रति वर्ष।",
+      "firstYear": "{monthly} प्रति माह, या पहले साल के लिए {price}।",
+      "cta": "अपग्रेड करें"
+    },
+    "sale": {
+      "title": "{sale}: Pro {price} में",
+      "text": "पहले साल, फिर {listPrice} प्रति वर्ष।"
+    },
+    "assigned": {
+      "text": "चेकआउट पर अपने आप लागू होता है। कोई कोड डालने की ज़रूरत नहीं।",
+      "cta": "मेरा ऑफ़र इस्तेमाल करें"
+    }
+  },
   "local": {
     "expiry": {
       "kept": "रखी गई",

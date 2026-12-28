@@ -315,6 +315,22 @@
       "percent": "{percent}%"
     }
   },
+  "upgradeOffer": {
+    "standard": {
+      "title": "Clipy Pro にアップグレード",
+      "text": "月額 {monthly}、または年額 {yearly}。",
+      "firstYear": "月額 {monthly}、または初年度 {price}。",
+      "cta": "アップグレード"
+    },
+    "sale": {
+      "title": "{sale}：Pro が {price}",
+      "text": "初年度の価格。その後は年額 {listPrice}。"
+    },
+    "assigned": {
+      "text": "チェックアウト時に自動で適用されます。コードの入力は不要です。",
+      "cta": "特典を使う"
+    }
+  },
   "local": {
     "expiry": {
       "kept": "保持中",
