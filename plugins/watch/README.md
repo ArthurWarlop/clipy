@@ -23,11 +23,28 @@ The full name of the command is `/watch:watch`, if another plugin also has a
 `/watch`. You do not need the command at all: share a video link and ask, and
 Claude reaches for the watch skill by itself.
 
+## What you need
+
+- The Clipy command line tool. `clipy --version` tells you if you have it. To
+  install or update it, with Node.js 18.17 or later:
+
+  ```bash
+  npm i -g @clipy/cli
+  ```
+
+- ffmpeg, for the screenshots: `brew install ffmpeg` on macOS,
+  `winget install Gyan.FFmpeg` on Windows, `sudo apt install ffmpeg` on Linux.
+  Without it a YouTube or Loom link gives the transcript only.
+- yt-dlp, for YouTube and Loom links. If you have it (`brew install yt-dlp`,
+  `winget install yt-dlp.yt-dlp`, `pipx install yt-dlp`), Clipy uses yours. If
+  not, the Clipy command line tool fetches a copy for itself.
+
+Claude does not run an install command for you. If something is missing, it
+says what and stops.
+
 ## How it works
 
-Under the hood the plugin runs the Clipy CLI (`@clipy/cli`). If you do not
-have it installed, it runs through `npx`, so the only requirement is Node.js
-18.17 or later.
+Under the hood the plugin runs the Clipy command line tool.
 
 ```bash
 clipy context import "https://www.youtube.com/watch?v=<id>"   # YouTube or Loom
@@ -56,7 +73,7 @@ validator is MIT. Read it at [arecformat.org](https://arecformat.org).
 
 For a video file or an X post, the first import needs an on-device speech
 model (X publishes no captions, so an X post's video is transcribed too).
-Claude asks before downloading it. It is a one-time setup:
+It is a one-time setup that you run in your own terminal:
 
 ```bash
 clipy models download english-fast   # about 104 MB
@@ -101,25 +118,14 @@ sets how many frames an import picks, and `--no-frames` keeps it to the words.
   a frame; the frames are extracted on your machine with ffmpeg and then
   uploaded. Your agents search the library through the Clipy MCP server. The
   plugin never adds `--sync` unless you ask for it.
-- What the plugin downloads, and from where: when the Clipy CLI is not
-  installed, `npx -y @clipy/cli@0.29.0` fetches that exact version from the
-  npm registry. The first YouTube or Loom import fetches Clipy's own copy of
-  yt-dlp from yt-dlp's GitHub releases into `~/.clipy/bin`. Screenshots need
-  ffmpeg: on Linux, when it is not installed, a static build is fetched from
-  johnvansickle.com into `~/.clipy/bin`; on macOS and Windows you install it
-  yourself (`brew install ffmpeg`, `winget install Gyan.FFmpeg`), and until
-  then a link import gives the transcript only. The first `--local`
-  import asks before it downloads the speech model (GitHub or Hugging Face,
-  from the sherpa-onnx project) and the engine that runs it.
-
-## Codex, Cursor and other agents
-
-The same workflow is a skill for other agents:
-
-```bash
-npm i -g @clipy/cli
-clipy agents install codex     # or: cursor, claude
-```
+- What the Clipy command line tool downloads, besides the video, and from
+  where: if yt-dlp is not installed, the first YouTube or Loom import fetches
+  a copy from yt-dlp's nightly releases on GitHub into `~/.clipy/bin`, and
+  updates that copy when it is over a week old. On Linux, when ffmpeg is not
+  installed, it fetches a static build from johnvansickle.com into the same
+  folder. `/watch` never downloads the speech model (GitHub or Hugging Face,
+  from the sherpa-onnx project) or the engine that runs it. You do that with
+  the two setup commands above.
 
 ## Price
 
@@ -132,8 +138,7 @@ recordings, is free to start with a 7-day free trial, no card.
 - Let your AI agents watch videos: [clipy.online/ai-watch-videos](https://clipy.online/ai-watch-videos)
 - The AREC format: [arecformat.org](https://arecformat.org)
 - Something not working? Run `clipy doctor`, or `clipy doctor --local` for a
-  video file. Without the CLI installed, use `npx -y @clipy/cli@0.29.0` in place
-  of `clipy`. The full `clipy doctor` also checks account and recording
+  video file. The full `clipy doctor` also checks account and recording
   features: without a Clipy account it shows `FAIL auth` and suggests
   `clipy login`. `/watch` does not need that unless you use `--sync`.
 

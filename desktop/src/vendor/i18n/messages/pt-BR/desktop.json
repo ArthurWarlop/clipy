@@ -106,7 +106,8 @@
       "doNoWords": "Nenhuma fala foi ouvida, então nada foi feito.",
       "doFailed": "O Clipy não conseguiu transformar suas palavras em texto, então nada foi feito.",
       "doInterrupted": "O Clipy parou de ouvir porque uma gravação começou. Nada foi feito.",
-      "doNeedsModel": "O Do transforma suas palavras em texto neste computador. Baixe um modelo de transcrição em Configurações do Clipy, Transcrição e segure a tecla de novo. Você também pode digitar uma tarefa pelo menu do Clipy."
+      "doNeedsModel": "O Do transforma suas palavras em texto neste computador. Baixe um modelo de transcrição em Configurações do Clipy, Transcrição e segure a tecla de novo. Você também pode digitar uma tarefa pelo menu do Clipy.",
+      "practiceNotReady": "A transcrição ainda está sendo preparada. Tente de novo em instantes."
     },
     "windowTitles": {
       "whatsNew": "Novidades do Clipy",
@@ -1442,8 +1443,7 @@
     "steps": {
       "welcome": "Boas-vindas",
       "signin": "Entrar",
-      "screen": "Gravação de tela",
-      "accessibility": "Acessibilidade",
+      "permissions": "Permissões",
       "media": "Câmera e microfone",
       "menuBar": "Barra de menus",
       "systemTray": "Bandeja do sistema",
@@ -1485,19 +1485,31 @@
       "withoutAccount": "Usar sem conta",
       "withoutAccountHint": "Grave e transcreva neste {device}. Entre quando quiser para ter links de compartilhamento."
     },
-    "screen": {
-      "title": "Deixe o Clipy ver sua tela",
-      "body": "O macOS pede isso uma vez. Ative o Clipy em Gravação de Tela e Áudio do Sistema. O Clipy só captura enquanto você grava.",
-      "pane": "Gravação de Tela e Áudio do Sistema",
-      "allow": "Permitir gravação de tela",
-      "granted": "Gravação de tela ativada"
+    "permissions": {
+      "title": "Deixe o Clipy trabalhar com o seu Mac",
+      "body": "Permita os dois em {settings}. O Clipy só captura a tela enquanto você grava.",
+      "clicksDetail": "Marca seus cliques e permite que o Clipy cole por você.",
+      "screenDetail": "Permite que o Clipy veja sua tela enquanto você grava.",
+      "allow": "Permitir",
+      "done": "Pronto",
+      "inSettings": "Conclua em {settings}",
+      "showAgain": "Mostrar de novo"
     },
-    "accessibility": {
-      "title": "Mostre onde você clica",
-      "body": "A Acessibilidade permite que o Clipy marque seus cliques e o ponteiro na gravação, para que espectadores e agentes acompanhem cada passo. Ative o Clipy em Acessibilidade.",
-      "pane": "Acessibilidade",
-      "allow": "Permitir acessibilidade",
-      "granted": "Acessibilidade ativada"
+    "guide": {
+      "drag": "Arraste <b>{app}</b> para a lista acima para permitir <b>{permission}</b>",
+      "listed": "Já está na lista? É só ativar.",
+      "switch": "Ative <b>{app}</b> na lista acima para permitir <b>{permission}</b>",
+      "windowsCamera": "Ative o acesso à câmera acima e, mais abaixo, <b>Permitir que aplicativos da área de trabalho acessem a câmera</b>",
+      "windowsMicrophone": "Ative o acesso ao microfone acima e, mais abaixo, <b>Permitir que aplicativos da área de trabalho acessem o microfone</b>",
+      "back": "Voltar à configuração"
+    },
+    "practice": {
+      "skip": "Pular",
+      "working": "Transformando o que você disse em texto…",
+      "workingShort": "Processando…",
+      "noWords": "O Clipy não ouviu nenhuma palavra. Verifique o microfone, segure <key></key> e tente de novo.",
+      "tooShort": "Continue segurando <key></key> enquanto fala e depois solte.",
+      "failed": "Não funcionou: {reason}"
     },
     "permission": {
       "opening": "Abrindo…",
@@ -1572,13 +1584,6 @@
       "linkCopied": "Link copiado",
       "arecSaved": "AREC salvo",
       "agentRead": "Seu agente leu",
-      "settings": {
-        "general": "Geral",
-        "appearance": "Aparência",
-        "privacy": "Privacidade e Segurança",
-        "desktopDock": "Mesa e Dock",
-        "displays": "Telas"
-      },
       "menu": {
         "file": "Arquivo",
         "edit": "Editar",
@@ -1596,7 +1601,26 @@
       "body": "Segure <key></key> no Claude, ChatGPT, Cursor ou qualquer app, fale e solte. O Clipy cola suas palavras com uma gravação da sua tela, para seu agente ver o que você vê.",
       "point": "Segure <point></point> enquanto fala para apontar coisas na tela.",
       "turnOn": "Ativar o Clipy Show",
-      "unsupported": "O Clipy Show funciona em uma sessão X11. Entre em uma para falar assim com seu agente de IA."
+      "unsupported": "O Clipy Show funciona em uma sessão X11. Entre em uma para falar assim com seu agente de IA.",
+      "try": "<b>Experimente agora:</b> segure <key></key> e continue segurando.",
+      "say": "Diga <b>“Deixe este botão azul”</b> e solte.",
+      "done": "É isso. Faça o mesmo no seu agente de IA: ele recebe suas palavras e uma gravação da sua tela.",
+      "donePointed": "É isso. Faça o mesmo no seu agente de IA: ele recebe suas palavras, uma gravação da sua tela e o que você apontou.",
+      "notKept": "Este teste não fica na sua biblioteca.",
+      "sceneButton": "Criar conta",
+      "sceneAgent": "Seu agente de IA",
+      "sceneReply": "Pronto, agora está azul."
+    },
+    "dictation": {
+      "eyebrow": "Opcional",
+      "title": "Fale em vez de digitar",
+      "hold": "Segure <key></key> onde quer que você digite, fale e solte. O Clipy digita o que você disse. Experimente agora.",
+      "say": "Diga algo, como <b>“Até amanhã às quatro”</b>, e solte.",
+      "done": "É isso. Funciona em qualquer lugar onde você digita.",
+      "sceneMessage": "Nova mensagem",
+      "keyOff": "Escolha uma tecla do Clipy Talk em Configurações, Atalhos, e fale em vez de digitar em qualquer lugar.",
+      "learnBody": "Se o Clipy entender errado um nome, corrija ali mesmo e depois envie ou clique em outro lugar. O Clipy adiciona a palavra ao seu dicionário e mostra um aviso com Desfazer, para acertar a grafia da próxima vez.",
+      "learnHint": "Usa a Acessibilidade. Campos de senha nunca são lidos, e só as palavras que você corrigiu ficam guardadas, no seu dicionário, que é salvo na sua conta do Clipy quando você está conectado."
     }
   },
   "clipboard": {

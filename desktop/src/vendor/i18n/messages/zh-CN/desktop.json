@@ -106,7 +106,8 @@
       "doNoWords": "没有听到语音，因此没有执行任何操作。",
       "doFailed": "Clipy 无法把你的话转成文字，因此没有执行任何操作。",
       "doInterrupted": "录制开始了，Clipy 已停止聆听。没有执行任何操作。",
-      "doNeedsModel": "Do 会在这台电脑上把你说的话转成文字。请在 Clipy 设置的转录中下载转录模型，然后再按住按键。你也可以从 Clipy 菜单输入任务。"
+      "doNeedsModel": "Do 会在这台电脑上把你说的话转成文字。请在 Clipy 设置的转录中下载转录模型，然后再按住按键。你也可以从 Clipy 菜单输入任务。",
+      "practiceNotReady": "转写功能仍在准备中。请稍后再试。"
     },
     "windowTitles": {
       "whatsNew": "Clipy 新功能",
@@ -1442,8 +1443,7 @@
     "steps": {
       "welcome": "欢迎",
       "signin": "登录",
-      "screen": "屏幕录制",
-      "accessibility": "辅助功能",
+      "permissions": "权限",
       "media": "摄像头和麦克风",
       "menuBar": "菜单栏",
       "systemTray": "系统托盘",
@@ -1485,19 +1485,31 @@
       "withoutAccount": "不登录直接使用",
       "withoutAccountHint": "在这台{device}上录制和转写。随时登录即可获得分享链接。"
     },
-    "screen": {
-      "title": "让 Clipy 看到你的屏幕",
-      "body": "macOS 只会询问一次。请在“录屏与系统录音”中为 Clipy 开启权限。Clipy 只在你录制时捕获屏幕。",
-      "pane": "录屏与系统录音",
-      "allow": "允许屏幕录制",
-      "granted": "屏幕录制已开启"
+    "permissions": {
+      "title": "让 Clipy 在你的 Mac 上工作",
+      "body": "请在{settings}中允许这两项。Clipy 只在你录制时捕捉屏幕。",
+      "clicksDetail": "标记你的点击，并让 Clipy 替你粘贴。",
+      "screenDetail": "让 Clipy 在你录制时看到屏幕。",
+      "allow": "允许",
+      "done": "已完成",
+      "inSettings": "请在{settings}中完成",
+      "showAgain": "再次显示"
     },
-    "accessibility": {
-      "title": "显示你的点击位置",
-      "body": "辅助功能让 Clipy 在录制中标出你的点击和指针，让观众和智能体都能跟上每一步。请在“辅助功能”中为 Clipy 开启权限。",
-      "pane": "辅助功能",
-      "allow": "允许辅助功能",
-      "granted": "辅助功能已开启"
+    "guide": {
+      "drag": "将 <b>{app}</b> 拖到上方列表中，以允许<b>{permission}</b>",
+      "listed": "已在列表中？直接打开开关即可。",
+      "switch": "在上方列表中打开 <b>{app}</b>，以允许<b>{permission}</b>",
+      "windowsCamera": "打开上方的相机访问权限，以及下方的<b>允许桌面应用访问你的相机</b>",
+      "windowsMicrophone": "打开上方的麦克风访问权限，以及下方的<b>允许桌面应用访问你的麦克风</b>",
+      "back": "返回设置向导"
+    },
+    "practice": {
+      "skip": "跳过",
+      "working": "正在把你说的话转成文字…",
+      "workingShort": "处理中…",
+      "noWords": "Clipy 没有听到任何话。请检查麦克风，然后按住 <key></key> 再试一次。",
+      "tooShort": "说话时请一直按住 <key></key>，说完再松开。",
+      "failed": "没有成功：{reason}"
     },
     "permission": {
       "opening": "正在打开…",
@@ -1572,13 +1584,6 @@
       "linkCopied": "链接已复制",
       "arecSaved": "AREC 已保存",
       "agentRead": "你的智能体已读取",
-      "settings": {
-        "general": "通用",
-        "appearance": "外观",
-        "privacy": "隐私与安全性",
-        "desktopDock": "桌面与程序坞",
-        "displays": "显示器"
-      },
       "menu": {
         "file": "文件",
         "edit": "编辑",
@@ -1596,7 +1601,26 @@
       "body": "在 Claude、ChatGPT、Cursor 或任何应用中按住 <key></key> 说话，然后松开。Clipy 会粘贴你说的话和屏幕录制，让智能体看到你看到的内容。",
       "point": "说话时按住 <point></point>，即可指向屏幕上的内容。",
       "turnOn": "开启 Clipy Show",
-      "unsupported": "Clipy Show 需要 X11 会话。登录 X11 会话后，就能这样与你的 AI 智能体对话。"
+      "unsupported": "Clipy Show 需要 X11 会话。登录 X11 会话后，就能这样与你的 AI 智能体对话。",
+      "try": "<b>现在试试：</b>按住 <key></key> 不要松开。",
+      "say": "说<b>“把这个按钮变成蓝色”</b>，然后松开。",
+      "done": "就是这样。在你的 AI 智能体中也这样做：它会收到你说的话和屏幕录制内容。",
+      "donePointed": "就是这样。在你的 AI 智能体中也这样做：它会收到你说的话、屏幕录制内容，以及你指向的位置。",
+      "notKept": "这次练习的录制不会保留在你的资料库中。",
+      "sceneButton": "注册",
+      "sceneAgent": "你的 AI 智能体",
+      "sceneReply": "好了，现在是蓝色。"
+    },
+    "dictation": {
+      "eyebrow": "可选",
+      "title": "用说话代替打字",
+      "hold": "在任何可以输入的地方按住 <key></key>，说话，然后松开。Clipy 会输入你说的话。现在就试试。",
+      "say": "随便说一句，例如<b>“明天四点见”</b>，然后松开。",
+      "done": "就是这样。任何可以输入的地方都能用。",
+      "sceneMessage": "新消息",
+      "keyOff": "在“设置”的“快捷键”中选择 Clipy Talk 按键，就能在任何地方用说话代替打字。",
+      "learnBody": "如果 Clipy 听错了名字，直接在原处改正，然后发送或点击其他位置。Clipy 会把这个词加入你的词典，并显示带有“撤销”的提示，下次就能写对。",
+      "learnHint": "使用辅助功能权限。绝不会读取密码字段，只保留你改正过的词。这些词存放在你的词典中，登录后词典会保存到你的 Clipy 账户。"
     }
   },
   "clipboard": {

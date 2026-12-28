@@ -80,6 +80,8 @@ pub async fn show_onboarding_window(app: AppHandle) -> Result<(), String> {
     let handle = app.clone();
     window.on_window_event(move |event| {
         if let WindowEvent::CloseRequested { .. } = event {
+            crate::permission_guide::setup_closed(&handle);
+            crate::talk_practice::setup_closed();
             // Closed on purpose: a later relaunch does not bring it back.
             if let Err(err) = clear_flag(&handle, RESUME_KEY) {
                 tracing::warn!("could not clear setup resume: {err}");

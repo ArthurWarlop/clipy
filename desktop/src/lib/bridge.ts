@@ -3403,3 +3403,75 @@ export function getFreshResetInfo(): Promise<FreshResetInfoDto> {
 export function resetToFreshInstall(): Promise<void> {
   return invoke<void>("reset_to_fresh_install");
 }
+
+// ── Setup's permission guide (`src-tauri/src/permission_guide.rs`) ───────
+
+/** What the helper over the system's settings asks for. */
+export interface PermissionGuideDto {
+  permission: DesktopPermission;
+  /** Drag the app into the list, rather than flip its switch. */
+  draggable: boolean;
+  /** The app as the settings list names it ("Clipy", "Clipy Beta"). */
+  app: string;
+}
+
+/**
+ * Opens the permission's settings page with the helper docked to it, flying
+ * out of `from` (the pressed row, in this page's pixels). False where there is
+ * no helper (Linux, a bare dev build): ask the ordinary way instead.
+ */
+export function openPermissionGuide(permission: DesktopPermission, from: DOMRect | null): Promise<boolean> {
+  const row = from && { x: from.x, y: from.y, width: from.width, height: from.height };
+  return invoke<boolean>("open_permission_guide", { permission, from: row });
+}
+
+export function getPermissionGuide(): Promise<PermissionGuideDto | null> {
+  return invoke<PermissionGuideDto | null>("get_permission_guide");
+}
+
+export function closePermissionGuide(): Promise<void> {
+  return invoke<void>("close_permission_guide");
+}
+
+/** macOS: starts dragging Clipy itself out of the helper, while the button is down. */
+export function dragAppToSettings(): Promise<boolean> {
+  return invoke<boolean>("drag_app_to_settings");
+}
+
+export function onPermissionGuideShow(handler: (guide: PermissionGuideDto) => void): Promise<UnlistenFn> {
+  return listenIfAvailable<PermissionGuideDto>("permission-guide-show", (event) => handler(event.payload));
+}
+
+/** The drag out of the helper ended; true when the settings took it. */
+export function onAppDropped(handler: (accepted: boolean) => void): Promise<UnlistenFn> {
+  return listenIfAvailable<boolean>("permission-guide-dropped", (event) => handler(event.payload));
+}
+
+/** Setup: which permission the helper is out for, or null once it is away. */
+export function onPermissionGuideState(handler: (permission: DesktopPermission | null) => void): Promise<UnlistenFn> {
+  return listenIfAvailable<DesktopPermission | null>("permission-guide-state", (event) => handler(event.payload));
+}
+
+// ── Setup's hands-on lesson (`src-tauri/src/talk_practice.rs`) ───────────
+
+export type TalkLesson = "show" | "dictate";
+
+export interface TalkPracticeDto {
+  /** The step the take was made in, which may be gone by the time it ends. */
+  lesson: TalkLesson;
+  /** "idle": the take ended with nothing (let go at once, or Esc). */
+  state: "listening" | "working" | "done" | "failed" | "idle";
+  /** What was heard; null when nothing was. */
+  words: string | null;
+  pointed: boolean;
+  reason: string | null;
+}
+
+/** While a lesson is set, a take with its key ends here instead of being pasted. */
+export function setTalkPractice(kind: TalkLesson | null): Promise<void> {
+  return invoke<void>("set_talk_practice", { kind });
+}
+
+export function onTalkPractice(handler: (practice: TalkPracticeDto) => void): Promise<UnlistenFn> {
+  return listenIfAvailable<TalkPracticeDto>("talk-practice", (event) => handler(event.payload));
+}

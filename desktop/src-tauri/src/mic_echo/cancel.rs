@@ -34,8 +34,12 @@ const HOLD: usize = 8;
 /// How much of what was learned still holds a step later.
 const KEEPS: f32 = 0.996;
 const START: f32 = 0.05;
-/// How much the parts beside one count for how unsure it is.
-const BESIDE: f32 = 0.1;
+/// How much the parts beside one count for how unsure it is. The stamps of Linux
+/// do not show that one device runs faster than the other (`FOLLOWS`), so there
+/// the echo does wander from part to part. Simulated with 80 ppm between them, a
+/// video came through in 35% of the seconds with 0.1, and in 8% with 1. That
+/// costs the person's voice a little, elsewhere for nothing.
+const BESIDE: f32 = if cfg!(target_os = "linux") { 1.0 } else { 0.1 };
 
 // ---------- Fourier transform ----------
 

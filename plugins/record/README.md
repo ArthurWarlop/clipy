@@ -42,8 +42,12 @@ The full name of the command is `/record:record`, if another plugin also has a
 - A Mac or Windows PC with the [Clipy app](https://clipy.online/download),
   open and signed in. Clipy is free to start: 7-day free trial, no card needed. Or run Clipy
   Local, the open-source edition, with no account.
-- Node.js 18.17 or later. The plugin runs the Clipy CLI (`@clipy/cli`) through
-  `npx` if it is not installed.
+- The Clipy command line tool, version 0.20.0 or later. `clipy --version` tells
+  you if you have it. To install it, with Node.js 18.17 or later:
+
+  ```bash
+  npm i -g @clipy/cli
+  ```
 
 The first time, Clipy asks whether AI agents may start recordings. Allow it
 once and it remembers.
@@ -96,14 +100,12 @@ longer (up to 29 minutes).
   screen it also runs the system's `lsappinfo` to learn which app Claude Code
   is in, and asks Clipy for the list of screens and open windows, only to pick
   the screen to record. Claude sees that list; Clipy's servers do not.
-- What the plugin downloads, and from where: when the Clipy CLI is not
-  installed, `npx -y @clipy/cli@0.29.0` fetches that exact version from the
-  npm registry. Nothing else is downloaded by the plugin.
+- The plugin downloads and installs nothing. It runs the `clipy` command you
+  installed, and if that is missing Claude tells you and stops.
 
 ## More
 
 - The full guide, with one-command setup and troubleshooting: [clipy.online/docs/claude-code](https://clipy.online/docs/claude-code)
-- Let your AI agents watch videos too: the `watch` plugin in this marketplace.
 - The AREC format: [arecformat.org](https://arecformat.org)
 - Something not working? Run `clipy doctor`.
 

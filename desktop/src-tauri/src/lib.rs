@@ -44,6 +44,8 @@ mod learned_toast;
 mod tips;
 mod fresh_reset;
 mod onboarding;
+// The helper over System Settings while setup waits for a grant.
+mod permission_guide;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 mod web_accessibility;
 mod whats_new;
@@ -144,6 +146,8 @@ mod pointer;
 // Talk to your agent: hold a key, talk and point, let go, and the words and
 // the Local AREC path are pasted where you were typing.
 mod talk;
+// Setup's hands-on lesson: a real take that ends in the setup window.
+mod talk_practice;
 // Esc belongs to Clipy while a Talk take or the window picker is listening
 // for it, so the app in front never sees it.
 mod esc_swallow;
@@ -635,6 +639,11 @@ pub fn run() {
             onboarding::offer_onboarding_window,
             onboarding::relaunch_into_setup,
             onboarding::open_tray_settings,
+            talk_practice::set_talk_practice,
+            permission_guide::open_permission_guide,
+            permission_guide::get_permission_guide,
+            permission_guide::close_permission_guide,
+            permission_guide::drag_app_to_settings,
             whats_new::get_whats_new_state,
             whats_new::acknowledge_whats_new,
             whats_new::snooze_whats_new,

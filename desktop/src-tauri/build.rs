@@ -29,6 +29,14 @@ fn main() {
             .flag("-fobjc-arc")
             .flag("-mmacosx-version-min=12.3")
             .compile("clipy_sound_cue");
+        // Finding System Settings and dragging Clipy into its list
+        // (permission_guide.rs).
+        println!("cargo:rerun-if-changed=src/permission_guide_mac.m");
+        cc::Build::new()
+            .file("src/permission_guide_mac.m")
+            .flag("-fobjc-arc")
+            .flag("-mmacosx-version-min=12.3")
+            .compile("clipy_permission_guide");
         println!("cargo:rerun-if-changed=src/camera_effects.m");
         cc::Build::new()
             .file("src/camera_effects.m")

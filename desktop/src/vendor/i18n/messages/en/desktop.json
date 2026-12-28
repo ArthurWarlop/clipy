@@ -106,7 +106,8 @@
       "doNoWords": "No speech was heard, so nothing was done.",
       "doFailed": "Clipy could not turn your words into text, so nothing was done.",
       "doInterrupted": "Clipy stopped listening because a recording started. Nothing was done.",
-      "doNeedsModel": "Do turns your words into text on this computer. Download a transcription model in Clipy Settings, Transcription, then hold the key again. You can also type a task from the Clipy menu."
+      "doNeedsModel": "Do turns your words into text on this computer. Download a transcription model in Clipy Settings, Transcription, then hold the key again. You can also type a task from the Clipy menu.",
+      "practiceNotReady": "Transcription is still getting ready. Try again in a moment."
     },
     "windowTitles": {
       "dictation": "Clipy dictation",
@@ -2220,8 +2221,7 @@
     "steps": {
       "welcome": "Welcome",
       "signin": "Sign in",
-      "screen": "Screen recording",
-      "accessibility": "Accessibility",
+      "permissions": "Permissions",
       "media": "Camera and mic",
       "session": "Screen sharing",
       "recordings": "Recordings",
@@ -2269,19 +2269,31 @@
       "withoutAccount": "Use without an account",
       "withoutAccountHint": "Record and transcribe on this {device}. Sign in any time for share links."
     },
-    "screen": {
-      "title": "Let Clipy see your screen",
-      "body": "macOS asks for this once. Switch Clipy on under Screen & System Audio Recording. Clipy only captures while you are recording.",
-      "pane": "Screen & System Audio Recording",
-      "allow": "Allow screen recording",
-      "granted": "Screen recording is on"
+    "permissions": {
+      "title": "Let Clipy work with your Mac",
+      "body": "Allow both in {settings}. Clipy only captures your screen while you record.",
+      "clicksDetail": "Marks your clicks, and lets Clipy paste for you.",
+      "screenDetail": "Lets Clipy see your screen while you record.",
+      "allow": "Allow",
+      "done": "Done",
+      "inSettings": "Finish in {settings}",
+      "showAgain": "Show me again"
     },
-    "accessibility": {
-      "title": "Show where you click",
-      "body": "Accessibility lets Clipy mark your clicks and pointer in the recording, so viewers and agents can follow every step. Switch Clipy on under Accessibility.",
-      "pane": "Accessibility",
-      "allow": "Allow accessibility",
-      "granted": "Accessibility is on"
+    "guide": {
+      "drag": "Drag <b>{app}</b> into the list above to allow <b>{permission}</b>",
+      "listed": "Already in the list? Just switch it on.",
+      "switch": "Switch on <b>{app}</b> in the list above to allow <b>{permission}</b>",
+      "windowsCamera": "Turn on camera access above, and <b>Let desktop apps access your camera</b> further down",
+      "windowsMicrophone": "Turn on microphone access above, and <b>Let desktop apps access your microphone</b> further down",
+      "back": "Back to setup"
+    },
+    "practice": {
+      "skip": "Skip",
+      "working": "Turning what you said into text…",
+      "workingShort": "Working…",
+      "noWords": "Clipy didn't hear any words. Check your microphone, then hold <key></key> and try again.",
+      "tooShort": "Keep holding <key></key> while you talk, then let go.",
+      "failed": "That didn't work: {reason}"
     },
     "permission": {
       "opening": "Opening…",
@@ -2354,13 +2366,15 @@
     "dictation": {
       "eyebrow": "Optional",
       "title": "Talk instead of typing",
-      "holdBefore": "Hold",
-      "holdAfter": "anywhere you type, talk, and let go. Clipy types what you said where your cursor is.",
       "keyOff": "Pick a Clipy Talk key in Settings, Shortcuts, and talk instead of typing anywhere.",
       "learnBody": "If Clipy mishears a name, fix it right there, then send it or click somewhere else. Clipy adds the word to your dictionary and shows a pop-up with Undo, so it is spelled right next time.",
       "learnHint": "Uses Accessibility. Password fields are never read, and only the words you fixed are kept, in your dictionary, which is saved with your Clipy account when you are signed in.",
       "modelWindows": "Clipy turns what you say into text on this PC, with a free model. It downloads by itself in the background a little after setup. Download it now so the key works straight away; Settings, Transcription has other models.",
-      "fnClash": "macOS uses the Fn key too. Set \"Press 🌐 key to\" to Do Nothing in Keyboard settings, so only Clipy answers when you hold it."
+      "fnClash": "macOS uses the Fn key too. Set \"Press 🌐 key to\" to Do Nothing in Keyboard settings, so only Clipy answers when you hold it.",
+      "hold": "Hold <key></key> anywhere you type, talk, and let go. Clipy types what you said. Try it now.",
+      "say": "Say something, like <b>“See you at four tomorrow”</b>, then let go.",
+      "done": "That's it. It works anywhere you type.",
+      "sceneMessage": "New message"
     },
     "find": {
       "titleMenuBar": "Clipy lives in your menu bar",
@@ -2405,13 +2419,6 @@
       "linkCopied": "Link copied",
       "arecSaved": "AREC saved",
       "agentRead": "Your agent read it",
-      "settings": {
-        "general": "General",
-        "appearance": "Appearance",
-        "privacy": "Privacy & Security",
-        "desktopDock": "Desktop & Dock",
-        "displays": "Displays"
-      },
       "menu": {
         "file": "File",
         "edit": "Edit",
@@ -2426,14 +2433,7 @@
       "linuxTrayHint": "On most Linux desktops a click on a tray icon opens its menu. Choose Open Clipy there.",
       "shareTitle": "Share your screen",
       "shareButton": "Share",
-      "startRecording": "Start recording",
-      "dictation": {
-        "before": "Ship the update to",
-        "heard": "clippy",
-        "fixed": "Clipy",
-        "after": " by Friday.",
-        "suggestion": "Added to your dictionary"
-      }
+      "startRecording": "Start recording"
     },
     "recordings": {
       "title": "Where should Clipy save recordings?",
@@ -2445,7 +2445,15 @@
       "body": "Hold <key></key> in Claude, ChatGPT, Cursor or any app, talk, and let go. Clipy pastes your words with a recording of your screen, so your agent sees what you see.",
       "point": "Hold <point></point> while you talk to point at things on the screen.",
       "turnOn": "Turn on Clipy Show",
-      "unsupported": "Clipy Show works in an X11 session. Log in to one to talk to your AI agent this way."
+      "unsupported": "Clipy Show works in an X11 session. Log in to one to talk to your AI agent this way.",
+      "try": "<b>Try it now:</b> hold <key></key> and keep holding.",
+      "say": "Say <b>“Make this button blue”</b>, then let go.",
+      "done": "That's it. Do the same in your AI agent: it gets your words and a recording of your screen.",
+      "donePointed": "That's it. Do the same in your AI agent: it gets your words, a recording of your screen and what you pointed at.",
+      "notKept": "This practice take isn't kept in your library.",
+      "sceneButton": "Sign up",
+      "sceneAgent": "Your AI agent",
+      "sceneReply": "Done, it is blue now."
     }
   },
   "clipboard": {

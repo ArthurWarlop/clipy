@@ -60,13 +60,22 @@ fn seconds(sound: &[f32], from: f64, to: f64) -> &[f32] {
 /// Runs a take the way the app does: pieces of different sizes, what is played
 /// known later than what is heard, and only from `opens` on.
 fn take(heard: &[f32], played: &[f32], opens: f64) -> Vec<f32> {
+    take_drifting(heard, played, opens, 0.0)
+}
+
+/// The same with a microphone that takes this much longer for its samples than
+/// the speakers. A Mac and Windows stamp them by one clock, which shows it. The
+/// stamps of a Linux sound server are too uneven for that, and `align` does not
+/// follow them.
+fn take_drifting(heard: &[f32], played: &[f32], opens: f64, longer: f64) -> Vec<f32> {
+    let shown = if cfg!(target_os = "linux") { 1.0 } else { 1.0 + longer };
     let (mut aligner, mut known) = (Aligner::new(None), Played::default());
     let mut dice = Dice(3);
     let (mic, block) = (170, 320);
     let mut out = Vec::new();
     let mut fed = 0;
     for (n, piece) in heard.chunks(mic).enumerate() {
-        let now = ((n + 1) * mic) as f64 / RATE;
+        let now = ((n + 1) * mic) as f64 / RATE * shown;
         while (fed + block) as f64 / RATE + 0.05 < now {
             let at = fed as f64 / RATE;
             if at >= opens {
@@ -75,7 +84,7 @@ fn take(heard: &[f32], played: &[f32], opens: f64) -> Vec<f32> {
             fed += block;
         }
         let hears = if known.end().is_some() { Hears::Yes } else { Hears::Soon };
-        aligner.heard(piece, (n * mic) as f64 / RATE + f64::from(dice.roll()) * 0.000_2);
+        aligner.heard(piece, (n * mic) as f64 / RATE * shown + f64::from(dice.roll()) * 0.000_2);
         out.extend(aligner.ready(&known, hears));
         assert!(aligner.behind_ms() < 900);
     }
@@ -151,23 +160,27 @@ fn a_sound_that_cannot_be_known_goes_on_as_it_was() {
 /// echo wanders from one part of the filter to the next.
 #[test]
 fn two_devices_that_drift_apart_stay_together() {
-    let video = speech(26.0, 11);
-    let room = in_the_room(&video, 20);
-    for faster in [80e-6, -80e-6] {
-        let heard: Vec<f32> = (0..room.len() - 64)
-            .map(|i| {
-                let at = i as f64 * (1.0 + faster);
-                let (n, part) = (at as usize, at.fract() as f32);
-                room[n] * (1.0 - part) + room[n + 1] * part
-            })
-            .collect();
-        let out = take(&heard, &video, 0.0);
-        for from in [8.0, 16.0, 22.0] {
-            let of = |x: &[f32]| loud(seconds(x, from, from + 3.0));
-            let (before, after) = (of(&heard), of(&out));
-            assert!(before - after > 30.0, "{faster} at {from}: {before} to {after}");
+    let video = &speech(26.0, 11);
+    std::thread::scope(|takes| {
+        for (late_ms, longer) in [(20, 80e-6), (20, -80e-6), (50, 80e-6)] {
+            takes.spawn(move || {
+                let room = in_the_room(video, late_ms);
+                let heard: Vec<f32> = (0..room.len() - 64)
+                    .map(|i| {
+                        let at = i as f64 * (1.0 + longer);
+                        let (n, part) = (at as usize, at.fract() as f32);
+                        room[n] * (1.0 - part) + room[n + 1] * part
+                    })
+                    .collect();
+                let out = take_drifting(&heard, video, 0.0, longer);
+                for from in [8.0, 16.0, 22.0] {
+                    let of = |x: &[f32]| loud(seconds(x, from, from + 3.0));
+                    let (before, after) = (of(&heard), of(&out));
+                    assert!(before - after > 30.0, "{late_ms}, {longer} at {from}: {before} to {after}");
+                }
+            });
         }
-    }
+    });
 }
 
 /// The capture is asked for and never comes, or stops in the middle.

@@ -1778,6 +1778,11 @@ pub(crate) mod tip_triggers {
         }
     }
 
+    /// Whether the running take has pointed at something with Flare.
+    pub(crate) fn pointed() -> bool {
+        TAKE.lock().is_some_and(|take| take.pointed)
+    }
+
     /// The take a paste belongs to: the running one, or the one that just
     /// ended.
     fn take_for_paste(kind: TalkKind) -> Option<Take> {
@@ -2620,6 +2625,22 @@ fn take_ended(
         .measure("ignored_stop_presses", Some(ignored_stops))
 }
 
+/// Setup's lesson, when the words are not in yet: transcription is still
+/// warming up on a first run. Says so rather than that nothing was heard.
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+fn practice_too_early(app: &AppHandle) -> bool {
+    crate::talk_practice::failed(app, crate::i18n::t("notifications.practiceNotReady"))
+}
+
+/// A Show take made in setup's lesson (`talk_practice.rs`) goes to the Trash:
+/// the library starts with the user's own recordings.
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+async fn discard_practice(app: &AppHandle, dir: &Path) {
+    if let Err(err) = crate::local::discard(app, dir.to_path_buf()).await {
+        tracing::warn!("practice take could not be discarded: {err:#}");
+    }
+}
+
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 fn arec_of(dir: &Path) -> PathBuf {
     dir.join("recording.arec")
@@ -3237,6 +3258,7 @@ mod mac {
     /// goes, in case it was a dictation.
     fn clear_session(app: &AppHandle) {
         *SESSION.lock() = None;
+        crate::talk_practice::over(app);
         super::tip_triggers::take_ended();
         crate::dictation::pill::hide(app);
         // The companion stays when the words started a run.
@@ -3702,6 +3724,7 @@ mod mac {
                 ignored_stops: 0,
             });
         }
+        crate::talk_practice::starting(app, kind);
         // First, before the microphone opens, so the key press is answered
         // at once and the chime is not in the take.
         // Not again for each task of Do mode: the companion shows it listens.
@@ -3746,7 +3769,12 @@ mod mac {
                 Err(err) => {
                     tracing::warn!(?kind, "talk take did not start: {err:#}");
                     crate::do_mode::off();
+                    let reason = crate::api_error::user_message(&err);
+                    let told = crate::talk_practice::failed(&app, reason.clone());
                     clear_session(&app);
+                    if told {
+                        return;
+                    }
                     let key = match kind {
                         TalkKind::Show => "notifications.talkStartFailed",
                         TalkKind::Dictate => "notifications.dictateStartFailed",
@@ -3754,7 +3782,7 @@ mod mac {
                     };
                     notify(
                         &app,
-                        &crate::i18n::t_with(key, &[("reason", crate::api_error::user_message(&err))]),
+                        &crate::i18n::t_with(key, &[("reason", reason)]),
                     );
                 }
             }
@@ -4032,6 +4060,9 @@ mod mac {
         if let Some(event) = ended {
             crate::telemetry::send(app, event);
         }
+        if how == End::Stop && (already_stopped || started.elapsed() >= MIN_TAKE) {
+            crate::talk_practice::working(app);
+        }
         // A dictation's Stop plays once its microphone has closed
         // (`cue_waits_for_mic`).
         let stop_cue = end_sound.filter(|_| cue_waits_for_mic(matches!(ending, Ending::Dictate(..)), end_sound));
@@ -4106,16 +4137,25 @@ mod mac {
             crate::media_pause::resume_after_take();
             if let Err(err) = stopped {
                 tracing::warn!("talk take did not stop cleanly: {err:#}");
-                notify(app, &crate::i18n::t("notifications.talkStopFailed"));
+                let reason = crate::i18n::t("notifications.talkStopFailed");
+                if !crate::talk_practice::failed(app, reason.clone()) {
+                    notify(app, &reason);
+                }
                 return;
             }
         }
         crate::media_pause::resume_after_take();
         let words = match wait_for_words(dir, WORDS_WAIT).await {
             Words::Done(words) => words,
+            Words::NotReady if super::practice_too_early(app) => {
+                return super::discard_practice(app, dir).await;
+            }
             // Show pastes the path without the words; the AREC fills in.
             Words::NotReady => None,
         };
+        if crate::talk_practice::take(app, words.as_deref()) {
+            return super::discard_practice(app, dir).await;
+        }
         deliver(app, TalkKind::Show, words.as_deref(), &arec_of(dir), target, released_in).await;
     }
 
@@ -4352,6 +4392,10 @@ mod mac {
             return;
         }
         match outcome {
+            Outcome::Paste(words) if crate::talk_practice::take(app, Some(words.as_str())) => {}
+            Outcome::NothingHeard if crate::talk_practice::take(app, None) => {}
+            Outcome::Failed
+                if crate::talk_practice::failed(app, crate::i18n::t("notifications.dictateFailed")) => {}
             Outcome::Paste(words) => {
                 deliver(
                     app,
@@ -4531,6 +4575,7 @@ mod win {
 
     fn clear_session(app: &AppHandle) {
         *SESSION.lock() = None;
+        crate::talk_practice::over(app);
         super::tip_triggers::take_ended();
         crate::dictation::pill::hide(app);
         // The companion stays when the words started a run.
@@ -4952,6 +4997,7 @@ mod win {
                 ignored_stops: 0,
             });
         }
+        crate::talk_practice::starting(app, kind);
         // Before the microphone opens: answers the key press at once and
         // keeps the chime out of the take. Not again for each task of Do
         // mode: the companion shows it listens.
@@ -4999,7 +5045,12 @@ mod win {
                 Err(err) => {
                     tracing::warn!(?kind, "talk take did not start: {err:#}");
                     crate::do_mode::off();
+                    let reason = crate::api_error::user_message(&err);
+                    let told = crate::talk_practice::failed(&app, reason.clone());
                     clear_session(&app);
+                    if told {
+                        return;
+                    }
                     let key = match kind {
                         TalkKind::Show => "notifications.talkStartFailed",
                         TalkKind::Dictate => "notifications.dictateStartFailed",
@@ -5007,7 +5058,7 @@ mod win {
                     };
                     notify(
                         &app,
-                        &crate::i18n::t_with(key, &[("reason", crate::api_error::user_message(&err))]),
+                        &crate::i18n::t_with(key, &[("reason", reason)]),
                     );
                 }
             }
@@ -5236,6 +5287,9 @@ mod win {
         if let Some(event) = ended {
             crate::telemetry::send(app, event);
         }
+        if how == End::Stop && (already_stopped || started.elapsed() >= MIN_TAKE) {
+            crate::talk_practice::working(app);
+        }
         // A dictation's Stop plays once its microphone has closed
         // (`cue_waits_for_mic`).
         let stop_cue = end_sound.filter(|_| cue_waits_for_mic(matches!(ending, Ending::Dictate(..)), end_sound));
@@ -5294,7 +5348,10 @@ mod win {
         } else if ours() {
             if let Err(err) = rec.stop(app).await {
                 tracing::warn!("talk take did not stop cleanly: {err:#}");
-                notify(app, &crate::i18n::t("notifications.talkStopFailed"));
+                let reason = crate::i18n::t("notifications.talkStopFailed");
+                if !crate::talk_practice::failed(app, reason.clone()) {
+                    notify(app, &reason);
+                }
                 return;
             }
         }
@@ -5304,10 +5361,16 @@ mod win {
         crate::dictation::pill::working(app);
         let words = match wait_for_words(dir, WORDS_WAIT_AFTER_STOP).await {
             Words::Done(words) => words,
+            Words::NotReady if super::practice_too_early(app) => {
+                return super::discard_practice(app, dir).await;
+            }
             // The path is pasted without the words; the AREC fills in.
             Words::NotReady => None,
         };
         crate::dictation::pill::hide(app);
+        if crate::talk_practice::take(app, words.as_deref()) {
+            return super::discard_practice(app, dir).await;
+        }
         if let Some(text) = compose_paste(TalkKind::Show, words.as_deref(), &arec_of(dir)) {
             deliver(app, TalkKind::Show, &text, target, released_in).await;
         }
@@ -5526,6 +5589,10 @@ mod win {
             return;
         }
         match outcome {
+            Outcome::Paste(words) if crate::talk_practice::take(app, Some(words.as_str())) => {}
+            Outcome::NothingHeard if crate::talk_practice::take(app, None) => {}
+            Outcome::Failed
+                if crate::talk_practice::failed(app, crate::i18n::t("notifications.dictateFailed")) => {}
             Outcome::Paste(words) => {
                 if let Some(text) = compose_paste(TalkKind::Dictate, Some(words.as_str()), Path::new("")) {
                     deliver(app, TalkKind::Dictate, &text, target, released_in).await;

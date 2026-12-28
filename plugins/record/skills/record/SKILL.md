@@ -31,16 +31,17 @@ message.
 ## 1. This works on a Mac or a Windows PC
 
 Recording runs through the Clipy desktop app on macOS and Windows. On Linux,
-tell the user `/record` needs the Mac or Windows app for now, that they can
-share a video file or a link with `/watch` instead, and stop.
+tell the user `/record` needs the Mac or Windows app for now, and stop.
 
 ## 2. Find the CLI
 
-Run `command -v clipy`. If it prints a path, run `clipy --version`. Use `clipy`
-in the commands below when the version is 0.20.0 or later. Otherwise, or when
-`command -v` prints nothing, use `npx -y @clipy/cli@0.29.0` in place of
-`clipy` (it needs Node.js 18.17 or later). Do not install anything globally
-without asking.
+Run `command -v clipy`, then `clipy --version`. Go on when the version is
+0.20.0 or later.
+
+If there is no `clipy` command, or it is older, tell the user `/record` needs
+the Clipy command line tool, that the install step is under "What you need" in
+this plugin's README and at https://clipy.online/docs/cli, and stop. Do not
+download, install or update it yourself.
 
 ## 3. Start the recording
 
