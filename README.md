@@ -574,6 +574,7 @@ see how `planMoments` is called.
 | `packages/config` | Settings: which model picks spoken moments and how recordings are transcribed, from a config file and env vars. |
 | `packages/capture` | Records the screen with ffmpeg on macOS, Windows and Linux, with a pointer and click sidecar where the OS allows it. |
 | `packages/transcribe` | Turns speech into timestamped segments: downloadable on-device models, or your own key for OpenAI, Groq, Deepgram, AssemblyAI, ElevenLabs, Gemini, Rev.ai or Speechmatics. |
+| `plugins/clipy` | The plugin for Claude chat, Cowork and Claude Code that reads your Clipy recordings through the hosted Clipy connector. |
 | `plugins/watch` | The Claude Code plugin that lets an agent watch any video. |
 | `plugins/record` | The Claude Code plugin that records your screen through the Clipy app (Mac, Windows) or Clipy Local (also Linux) so you can show an agent what you mean. |
 | `plugins/agent-recorder` | The Claude Code plugin and Codex skill that lets an agent on Linux record its own screen and hand you a short video. Made for t3os. |
